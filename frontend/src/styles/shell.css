@@ -332,9 +332,12 @@ a.search-item:hover {
         order: 3;
     }
 
-    /* Linki nawigacyjne kompaktowe */
+    /* Linki nawigacyjne kompaktowe — zawijają się, zamiast rozpychać stronę w poziomie */
     .nav-links {
         gap: 2px;
+        flex-wrap: wrap;
+        width: 100%;
+        min-width: 0;
     }
 
     .nav-link {
