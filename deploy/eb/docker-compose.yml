@@ -1,0 +1,57 @@
+# Elastic Beanstalk (platforma "Docker running on 64bit Amazon Linux 2023"), jedna instancja.
+# EB zapisuje właściwości środowiska (JWT_SECRET, DB_PASSWORD, ...) do pliku .env obok tego pliku.
+# Paczkę buduje deploy/eb/build-bundle.sh — obrazy tylko kopiują gotowe artefakty (bez kompilacji na EC2).
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    # oszczędnie z pamięcią: instancja ma 2 GB na cały stack
+    command: ["--innodb-buffer-pool-size=128M", "--performance-schema=OFF", "--max-connections=60"]
+    environment:
+      MYSQL_DATABASE: varify_db
+      MYSQL_USER: varify
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+    volumes: ["/var/app/varify-mysql:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+
+  backend:
+    build: { context: ., dockerfile: backend.Dockerfile }
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      DATABASE_URL: mysql://varify:${DB_PASSWORD}@db:3306/varify_db
+      REDIS_URL: redis://redis:6379
+      NODE_ENV: production
+      PORT: "3001"
+      NODE_OPTIONS: --max-old-space-size=384
+    command: sh -c "npx prisma migrate deploy && node dist/main.js"
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  frontend:
+    build: { context: ., dockerfile: frontend.Dockerfile }
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      NODE_OPTIONS: --max-old-space-size=256
+
+  # Jedyne wejście z zewnątrz (port 80): /api i /socket.io → NestJS, reszta → Next.js
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports: ["80:80"]
+    volumes: ["./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro"]
+    depends_on: [backend, frontend]

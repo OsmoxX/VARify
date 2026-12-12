@@ -39,3 +39,4 @@ playwright/.auth/
 message.txt
 # Claude Code local (personal) settings
 .claude/settings.local.json
+deploy/eb/out/

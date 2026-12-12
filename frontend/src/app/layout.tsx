@@ -5,11 +5,15 @@ import { Suspense } from 'react';
 import { AuthProvider } from '@/lib/auth';
 import { SocketProvider } from '@/lib/socket';
 import { SubscriptionsProvider } from '@/lib/subscriptions';
+import { PwaInstall } from '@/components/pwa/PwaInstall';
 import { ToastManager } from '@/components/notifications/ToastManager';
 
 export const metadata: Metadata = {
   title: 'VARify — Centrum Wyników',
   description: 'Wyniki piłkarskie na żywo, składy, powiadomienia i statystyki',
+  applicationName: 'VARify',
+  appleWebApp: { capable: true, title: 'VARify', statusBarStyle: 'black-translucent' },
+  icons: { icon: '/favicon.ico', apple: '/icons/apple-touch-icon.png' },
 };
 
 export const viewport: Viewport = { themeColor: '#121212' };
@@ -24,6 +28,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <SubscriptionsProvider>
               <Suspense fallback={<div className="py-20 text-center text-zinc-500 text-sm">Ładowanie...</div>}>{children}</Suspense>
               <ToastManager />
+              <PwaInstall />
             </SubscriptionsProvider>
           </SocketProvider>
         </AuthProvider>
