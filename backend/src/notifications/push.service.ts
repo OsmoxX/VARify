@@ -8,6 +8,8 @@ export interface PushPayload {
   body: string;
   url: string;
   key: string;
+  /** Pokaż powiadomienie nawet przy otwartej karcie (testy z CLI — bez toastu z WebSocketu). */
+  force?: boolean;
 }
 
 /** Web Push (VAPID) — odpowiednik django-webpush send_user_notification. */

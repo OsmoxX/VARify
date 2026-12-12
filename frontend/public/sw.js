@@ -77,7 +77,7 @@ self.addEventListener('push', (event) => {
     (async () => {
       // Gdy karta jest widoczna, użytkownik widzi już toast z WebSocketu — nie dublujemy.
       const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      if (wins.some((w) => w.visibilityState === 'visible')) return;
+      if (!data.force && wins.some((w) => w.visibilityState === 'visible')) return;
       await self.registration.showNotification(data.title || data.head || 'VARify', {
         body: data.body || 'Sprawdź aktualny wynik meczu.',
         icon: '/icons/icon-192x192.png',
