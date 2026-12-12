@@ -292,3 +292,41 @@
 .vf-account .btn-sub-action.active-sub {
     background: #4f46e5;
 }
+
+/* Port z Django paywall.css: zablokowany input nicku (ustawienia konta) */
+.vf-account .input-locked-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.vf-account .input-locked {
+    opacity: 0.55;
+    cursor: not-allowed;
+    padding-right: 2.5rem !important;
+}
+
+.vf-account .input-lock-icon {
+    position: absolute;
+    right: 1rem;
+    pointer-events: none;
+}
+
+.vf-account .form-hint-locked {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.vf-account .hint-upgrade-link {
+    color: #f59e0b;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.vf-account .hint-upgrade-link:hover {
+    color: #fbbf24;
+    text-decoration: underline;
+}
